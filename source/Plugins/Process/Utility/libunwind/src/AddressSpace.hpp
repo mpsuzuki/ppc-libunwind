@@ -24,6 +24,15 @@
 #if !defined (SUPPORT_REMOTE_UNWINDING)
 #include <mach-o/dyld_priv.h>
 #endif
+
+struct dyld_unwind_sections {
+  const void* mh;
+  const void* dwarf_section;
+  uintptr_t   dwarf_section_length;
+  const void* compact_unwind_section;
+  uintptr_t   compact_unwind_section_length;
+};
+
 #include <mach/ppc/thread_status.h>
 #include <mach/i386/thread_status.h>
 #include <Availability.h>
