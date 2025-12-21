@@ -79,6 +79,7 @@ public:
 	static void						iterateCacheEntries(void (*func)(unw_word_t ip_start, unw_word_t ip_end, unw_word_t fde, unw_word_t mh));
 private:
 	static void						dyldUnloadHook(const struct mach_header* mh, intptr_t vmaddr_slide);
+	static void						dyldUnloadHook(struct mach_header* mh, unsigned long vmaddr_slide);
 	
 	struct entry { pint_t mh; pint_t ip_start; pint_t ip_end; pint_t fde; };
 
@@ -148,7 +149,9 @@ void DwarfFDECache<A>::add(pint_t mh, pint_t ip_start, pint_t ip_end, pint_t fde
 	++fgBufferUsed;
 #if !defined (SUPPORT_REMOTE_UNWINDING)
 	if ( !fgRegisteredForDyldUnloads ) {
-		_dyld_register_func_for_remove_image(&dyldUnloadHook);
+		_dyld_register_func_for_remove_image(
+                        (void (*)(struct mach_header*, unsigned long))&DwarfFDECache<A>::dyldUnloadHook
+                );
 		fgRegisteredForDyldUnloads = true;
 	}
 #endif
@@ -181,6 +184,14 @@ void DwarfFDECache<A>::dyldUnloadHook(const struct mach_header* mh, intptr_t vma
 	removeAllIn((pint_t)mh);
 #endif
 }
+
+
+template <typename A>
+void DwarfFDECache<A>::dyldUnloadHook(struct mach_header* mh, unsigned long vmaddr_slide)
+{
+  dyldUnloadHook((const struct mach_header*)mh, (intptr_t)vmaddr_slide);
+}
+
 
 template <typename A>
 void DwarfFDECache<A>::iterateCacheEntries(void (*func)(unw_word_t ip_start, unw_word_t ip_end, unw_word_t fde, unw_word_t mh))

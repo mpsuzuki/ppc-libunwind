@@ -32,6 +32,7 @@ struct dyld_unwind_sections {
   const void* compact_unwind_section;
   uintptr_t   compact_unwind_section_length;
 };
+extern "C" int _dyld_find_unwind_sections(void*, dyld_unwind_sections*);
 
 #include <mach/ppc/thread_status.h>
 #include <mach/i386/thread_status.h>
